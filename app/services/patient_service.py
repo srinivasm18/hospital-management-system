@@ -1,0 +1,97 @@
+from fastapi import HTTPException
+from sqlalchemy.orm import Session
+
+from app.models.patient import Patient
+from app.repositories.patient_repository import PatientRepository
+from app.schemas.patient import PatientCreate, PatientUpdate
+
+
+class PatientService:
+
+    def __init__(self):
+        self.patient_repository = PatientRepository()
+
+    def create_patient(
+        self,
+        db: Session,
+        patient_data: PatientCreate,
+    ):
+
+        patient = Patient(
+            first_name=patient_data.first_name,
+            last_name=patient_data.last_name,
+            age=patient_data.age,
+            gender=patient_data.gender,
+            phone=patient_data.phone,
+            email=patient_data.email,
+            address=patient_data.address,
+        )
+
+        return self.patient_repository.create(
+            db,
+            patient,
+        )
+
+    def get_all_patients(
+        self,
+        db: Session,
+    ):
+        return self.patient_repository.get_all(db)
+
+    def get_patient_by_id(
+        self,
+        db: Session,
+        patient_id: int,
+    ):
+        patient = self.patient_repository.get_by_id(
+            db,
+            patient_id,
+        )
+
+        if not patient:
+            raise HTTPException(
+                status_code=404,
+                detail="Patient not found",
+            )
+
+        return patient
+
+    def update_patient(
+        self,
+        db: Session,
+        patient_id: int,
+        patient_data: PatientUpdate,
+    ):
+        patient = self.get_patient_by_id(
+            db,
+            patient_id,
+        )
+
+        update_data = patient_data.model_dump(exclude_unset=True)
+
+        for key, value in update_data.items():
+            setattr(patient, key, value)
+
+        return self.patient_repository.update(
+            db,
+            patient,
+        )
+
+    def delete_patient(
+        self,
+        db: Session,
+        patient_id: int,
+    ):
+        patient = self.get_patient_by_id(
+            db,
+            patient_id,
+        )
+
+        self.patient_repository.delete(
+            db,
+            patient,
+        )
+
+        return {
+            "message": "Patient deleted successfully"
+        }
