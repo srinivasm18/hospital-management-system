@@ -48,3 +48,26 @@ class PatientRepository:
     ):
         db.delete(patient)
         db.commit()
+        
+    def get_by_email(
+        self,
+        db: Session,
+        email: str,
+   ):
+        return (
+        db.query(Patient)
+        .filter(Patient.email == email)
+        .first()
+    )
+
+
+    def get_by_phone(
+        self,
+        db: Session,
+        phone: str,
+    ):
+        return (
+    db.query(Patient)
+    .filter(Patient.phone == phone)
+    .first()
+    )

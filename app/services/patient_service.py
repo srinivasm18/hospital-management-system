@@ -17,6 +17,28 @@ class PatientService:
         patient_data: PatientCreate,
     ):
 
+        existing_email = self.patient_repository.get_by_email(
+            db,
+            patient_data.email,
+        )
+
+        if existing_email:
+            raise HTTPException(
+                status_code=409,
+                detail="Email already exists",
+            )
+
+        existing_phone = self.patient_repository.get_by_phone(
+            db,
+            patient_data.phone,
+        )
+
+        if existing_phone:
+            raise HTTPException(
+                status_code=409,
+                detail="Phone number already exists",
+            )
+
         patient = Patient(
             first_name=patient_data.first_name,
             last_name=patient_data.last_name,
@@ -67,7 +89,9 @@ class PatientService:
             patient_id,
         )
 
-        update_data = patient_data.model_dump(exclude_unset=True)
+        update_data = patient_data.model_dump(
+            exclude_unset=True
+        )
 
         for key, value in update_data.items():
             setattr(patient, key, value)
