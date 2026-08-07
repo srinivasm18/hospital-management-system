@@ -8,10 +8,7 @@ from app.models.user import User
 from app.schemas.user import UserRegister, UserLogin, Token
 from app.services.user_service import UserService
 
-router = APIRouter(
-    prefix="/auth",
-    tags=["Authentication"]
-)
+router = APIRouter()
 
 user_service = UserService()
 

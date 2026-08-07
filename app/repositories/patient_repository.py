@@ -1,3 +1,4 @@
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.models.patient import Patient
@@ -18,8 +19,28 @@ class PatientRepository:
     def get_all(
         self,
         db: Session,
+        page: int,
+        size: int,
+        search: str | None = None,
     ):
-        return db.query(Patient).all()
+        query = db.query(Patient)
+
+        if search:
+            query = query.filter(
+                or_(
+                    Patient.first_name.ilike(f"%{search}%"),
+                    Patient.last_name.ilike(f"%{search}%"),
+                    Patient.email.ilike(f"%{search}%"),
+                    Patient.phone.ilike(f"%{search}%"),
+                )
+            )
+
+        return (
+            query
+            .offset((page - 1) * size)
+            .limit(size)
+            .all()
+        )
 
     def get_by_id(
         self,
@@ -48,18 +69,17 @@ class PatientRepository:
     ):
         db.delete(patient)
         db.commit()
-        
+
     def get_by_email(
         self,
         db: Session,
         email: str,
-   ):
+    ):
         return (
-        db.query(Patient)
-        .filter(Patient.email == email)
-        .first()
-    )
-
+            db.query(Patient)
+            .filter(Patient.email == email)
+            .first()
+        )
 
     def get_by_phone(
         self,
@@ -67,7 +87,7 @@ class PatientRepository:
         phone: str,
     ):
         return (
-    db.query(Patient)
-    .filter(Patient.phone == phone)
-    .first()
-    )
+            db.query(Patient)
+            .filter(Patient.phone == phone)
+            .first()
+        )

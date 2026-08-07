@@ -4,6 +4,8 @@ from sqlalchemy.orm import Session
 from app.models.patient import Patient
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient import PatientCreate, PatientUpdate
+from app.exceptions.custom_exceptions import ResourceNotFoundException
+from app.core.logger import logger
 
 
 class PatientService:
@@ -57,8 +59,16 @@ class PatientService:
     def get_all_patients(
         self,
         db: Session,
+        page: int,
+        size: int,
+        search: str | None = None,
     ):
-        return self.patient_repository.get_all(db)
+        return self.patient_repository.get_all(
+            db,
+            page,
+            size,
+            search,
+        )
 
     def get_patient_by_id(
         self,
@@ -71,11 +81,9 @@ class PatientService:
         )
 
         if not patient:
-            raise HTTPException(
-                status_code=404,
-                detail="Patient not found",
-            )
-
+            raise ResourceNotFoundException(
+                "Patient not found."
+        )
         return patient
 
     def update_patient(

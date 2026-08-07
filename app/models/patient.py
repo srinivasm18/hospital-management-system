@@ -2,6 +2,7 @@ from sqlalchemy import Column, Integer, String, DateTime
 from sqlalchemy.sql import func
 
 from app.db.database import Base
+from sqlalchemy.orm import relationship
 
 
 class Patient(Base):
@@ -32,3 +33,21 @@ class Patient(Base):
         server_default=func.now(),
         onupdate=func.now(),
     )
+    
+    appointments = relationship(
+    "Appointment",
+    back_populates="patient",
+    cascade="all, delete-orphan",
+    )
+    
+    medical_records = relationship(
+    "MedicalRecord",
+    back_populates="patient",
+    cascade="all, delete-orphan",
+    )
+    
+    billings = relationship(
+    "Billing",
+    back_populates="patient",
+    cascade="all, delete-orphan",
+)

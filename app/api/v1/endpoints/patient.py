@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import get_current_user
@@ -10,28 +10,35 @@ from app.schemas.patient import (
     PatientResponse,
 )
 from app.services.patient_service import PatientService
+from app.api.permissions import require_roles
+from app.schemas.common import ApiResponse
 
-router = APIRouter(
-    prefix="/patients",
-    tags=["Patients"],
-)
+router = APIRouter()
 
 patient_service = PatientService()
 
 
 @router.post(
     "/",
-    response_model=PatientResponse,
+    response_model=ApiResponse,
     status_code=status.HTTP_201_CREATED,
 )
 def create_patient(
     patient: PatientCreate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(
+        require_roles("Admin", "Receptionist")
+    ),
 ):
-    return patient_service.create_patient(
+    created_patient = patient_service.create_patient(
         db,
         patient,
+    )
+
+    return ApiResponse(
+        success=True,
+        message="Patient created successfully.",
+        data=created_patient,
     )
 
 
@@ -40,10 +47,18 @@ def create_patient(
     response_model=list[PatientResponse],
 )
 def get_all_patients(
+    page: int = Query(1, ge=1),
+    size: int = Query(10, ge=1, le=100),
+    search: str | None = Query(None),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return patient_service.get_all_patients(db)
+    return patient_service.get_all_patients(
+        db,
+        page,
+        size,
+        search,
+    )
 
 
 @router.get(
@@ -69,7 +84,12 @@ def update_patient(
     patient_id: int,
     patient: PatientUpdate,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(
+        require_roles(
+            "Admin",
+            "Receptionist",
+        )
+    ),
 ):
     return patient_service.update_patient(
         db,
@@ -78,13 +98,16 @@ def update_patient(
     )
 
 
-@router.delete(
-    "/{patient_id}",
-)
+@router.delete("/{patient_id}")
 def delete_patient(
     patient_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(
+        require_roles(
+            "Admin",
+            "Receptionist",
+        )
+    ),
 ):
     return patient_service.delete_patient(
         db,
