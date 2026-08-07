@@ -43,9 +43,15 @@ class DoctorService:
             search,
         )
 
-    def get_doctor(self, db: Session, doctor_id: int):
-
-        doctor = self.repository.get_by_id(db, doctor_id)
+    def get_doctor(
+        self,
+        db: Session,
+        doctor_id: int,
+    ):
+        doctor = self.repository.get_by_id(
+            db,
+            doctor_id,
+        )
 
         if not doctor:
             raise HTTPException(
@@ -62,7 +68,10 @@ class DoctorService:
         doctor_update: DoctorUpdate,
     ):
 
-        doctor = self.repository.get_by_id(db, doctor_id)
+        doctor = self.repository.get_by_id(
+            db,
+            doctor_id,
+        )
 
         if not doctor:
             raise HTTPException(
@@ -105,7 +114,10 @@ class DoctorService:
         doctor_id: int,
     ):
 
-        doctor = self.repository.get_by_id(db, doctor_id)
+        doctor = self.repository.get_by_id(
+            db,
+            doctor_id,
+        )
 
         if not doctor:
             raise HTTPException(

@@ -31,7 +31,8 @@ class UserService:
             first_name=user_data.first_name,
             last_name=user_data.last_name,
             email=user_data.email,
-            password_hash=hash_password(user_data.password)
+            password_hash=hash_password(user_data.password),
+            role=user_data.role,
         )
 
         return self.user_repository.create(db, new_user)
@@ -67,8 +68,8 @@ class UserService:
             token_type="bearer",
         )
         
-        user = User(
-            email=user_create.email,
-            password=hash_password(user_create.password),
-            role=user_create.role,
-        )
+        # user = User(
+        #     email=user_create.email,
+        #     password=hash_password(user_create.password),
+        #     role=user_create.role,
+        # )

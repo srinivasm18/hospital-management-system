@@ -11,6 +11,7 @@ from app.schemas.doctor import (
 )
 from app.services.doctor_service import DoctorService
 from app.api.permissions import require_roles
+from app.models.user import UserRole
 
 router = APIRouter()
 
@@ -26,7 +27,7 @@ def create_doctor(
     doctor: DoctorCreate,
     db: Session = Depends(get_db),
     current_user: User = Depends(
-        require_roles("Admin")
+        require_roles(UserRole.ADMIN)
     ),
 ):
     return doctor_service.create_doctor(
@@ -53,6 +54,7 @@ def get_all_doctors(
         search,
     )
 
+    
 
 @router.put(
     "/{doctor_id}",
@@ -63,7 +65,7 @@ def update_doctor(
     doctor: DoctorUpdate,
     db: Session = Depends(get_db),
     current_user: User = Depends(
-        require_roles("Admin")
+        require_roles(UserRole.ADMIN)
     ),
 ):
     return doctor_service.update_doctor(
@@ -73,21 +75,21 @@ def update_doctor(
     )
 
 
-@router.put(
-    "/{doctor_id}",
-    response_model=DoctorResponse,
-)
-def update_doctor(
-    doctor_id: int,
-    doctor: DoctorUpdate,
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
-):
-    return doctor_service.update_doctor(
-        db,
-        doctor_id,
-        doctor,
-    )
+# @router.put(
+#     "/{doctor_id}",
+#     response_model=DoctorResponse,
+# )
+# def update_doctor(
+#     doctor_id: int,
+#     doctor: DoctorUpdate,
+#     db: Session = Depends(get_db),
+#     current_user: User = Depends(get_current_user),
+# ):
+#     return doctor_service.update_doctor(
+#         db,
+#         doctor_id,
+#         doctor,
+#     )
 
 
 @router.delete("/{doctor_id}")
@@ -95,7 +97,7 @@ def delete_doctor(
     doctor_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(
-        require_roles("Admin")
+        require_roles(UserRole.ADMIN)
     ),
 ):
     return doctor_service.delete_doctor(
